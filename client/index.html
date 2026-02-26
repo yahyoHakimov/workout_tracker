@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FITLOG — Workout Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --bg-card-hover: #222222;
+            --bg-input: #1e1e1e;
+            --text-primary: #f0f0f0;
+            --text-secondary: #999999;
+            --text-muted: #666666;
+            --accent: #c8ff00;
+            --accent-dim: rgba(200, 255, 0, 0.1);
+            --accent-mid: rgba(200, 255, 0, 0.25);
+            --success: #00d97e;
+            --success-dim: rgba(0, 217, 126, 0.1);
+            --error: #ff4d4d;
+            --error-dim: rgba(255, 77, 77, 0.1);
+            --warning: #ffb020;
+            --border: #2a2a2a;
+            --border-light: #333333;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-lg: 16px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ═══════ TYPOGRAPHY ═══════ */
+        .display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
+        .label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+
+        /* ═══════ LAYOUT ═══════ */
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem;
+        }
+
+        /* ═══════ NAV ═══════ */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 0;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+        }
+
+        .nav-logo span { color: var(--text-primary); }
+
+        .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+
+        .nav-user {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            background: var(--bg-card);
+            border-radius: 100px;
+        }
+
+        /* ═══════ BUTTONS ═══════ */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #0a0a0a;
+        }
+        .btn-accent:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { border-color: var(--text-muted); color: var(--text-primary); }
+
+        .btn-danger {
+            background: var(--error-dim);
+            color: var(--error);
+            border: 1px solid transparent;
+        }
+        .btn-danger:hover { border-color: var(--error); }
+
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.75rem; }
+
+        .btn-icon {
+            width: 32px; height: 32px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ═══════ FORMS ═══════ */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        textarea { resize: vertical; min-height: 60px; }
+
+        /* ═══════ CARDS ═══════ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: var(--border-light); }
+
+        /* ═══════ TABS ═══════ */
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 0.25rem;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.65rem 1rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+        .tab:hover { color: var(--text-secondary); }
+        .tab.active {
+            background: var(--bg-card);
+            color: var(--accent);
+        }
+
+        /* ═══════ SECTION HEADERS ═══════ */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.08em;
+        }
+
+        /* ═══════ STAT CARDS ═══════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 0.35rem;
+        }
+
+        /* ═══════ WORKOUT CARDS ═══════ */
+        .workout-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+        .workout-card:hover { border-color: var(--border-light); }
+
+        .workout-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .workout-title { font-weight: 600; font-size: 1rem; }
+        .workout-date { font-size: 0.78rem; color: var(--text-muted); }
+
+        .workout-exercises { margin-top: 0.75rem; }
+
+        .exercise-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.84rem;
+        }
+        .exercise-row:last-child { border-bottom: none; }
+
+        .exercise-name { flex: 1; }
+        .exercise-detail { color: var(--text-secondary); font-size: 0.78rem; margin-right: 1rem; }
+
+        .exercise-check {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .exercise-check:hover { border-color: var(--accent); }
+        .exercise-check.done {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0a0a0a;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        /* ═══════ STATUS BADGE ═══════ */
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .badge-pending { background: var(--accent-dim); color: var(--accent); }
+        .badge-completed { background: var(--success-dim); color: var(--success); }
+
+        /* ═══════ EXERCISE LIBRARY ═══════ */
+        .exercise-lib-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .exercise-lib-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            transition: all 0.2s;
+        }
+        .exercise-lib-card:hover { border-color: var(--accent); }
+
+        .exercise-lib-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
+        .exercise-lib-category {
+            display: inline-block;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0.15rem 0.5rem;
+            border-radius: 100px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        .exercise-lib-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; }
+
+        /* ═══════ MODAL ═══════ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.08em;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .modal-close:hover { color: var(--text-primary); }
+
+        /* ═══════ EXERCISE PICKER ═══════ */
+        .exercise-picker {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-input);
+        }
+
+        .exercise-picker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .exercise-picker-name { font-weight: 600; font-size: 0.85rem; }
+
+        .exercise-picker-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .exercise-picker-fields input {
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .exercise-picker-remove {
+            background: none;
+            border: none;
+            color: var(--error);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* ═══════ PROGRESS BAR ═══════ */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 100px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 100px;
+            transition: width 0.4s ease;
+        }
+
+        /* ═══════ PERIOD FILTER ═══════ */
+        .period-filter {
+            display: flex;
+            gap: 0.3rem;
+            margin-bottom: 1rem;
+        }
+        .period-btn {
+            padding: 0.35rem 0.75rem;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .period-btn:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+        .period-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0a0a0a;
+        }
+
+        /* ═══════ AUTH ═══════ */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .auth-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            letter-spacing: 0.15em;
+            text-align: center;
+            margin-bottom: 0.25rem;
+            color: var(--accent);
+        }
+        .auth-logo span { color: var(--text-primary); }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .auth-toggle a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .auth-toggle a:hover { text-decoration: underline; }
+
+        /* ═══════ TOAST ═══════ */
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+        }
+
+        .toast {
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            max-width: 340px;
+        }
+        .toast-success { background: var(--success-dim); color: var(--success); border: 1px solid rgba(0,217,126,0.2); }
+        .toast-error { background: var(--error-dim); color: var(--error); border: 1px solid rgba(255,77,77,0.2); }
+
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+
+        /* ═══════ EMPTY STATE ═══════ */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+        .empty-state-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.3; }
+        .empty-state-text { font-size: 0.9rem; }
+
+        /* ═══════ HIDDEN ═══════ */
+        .hidden { display: none !important; }
+
+        /* ═══════ RESPONSIVE ═══════ */
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .exercise-lib-grid { grid-template-columns: 1fr; }
+            .exercise-picker-fields { grid-template-columns: 1fr; }
+            .tabs { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ AUTH SCREEN ═══════════════════ -->
+<div id="authScreen">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-logo">FIT<span>LOG</span></div>
+            <p class="auth-subtitle">Track your workouts. Crush your goals.</p>
+
+            <div id="authForm">
+                <!-- Login form (default) -->
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="loginUsername" placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn btn-accent" style="width:100%; margin-top:0.5rem;" onclick="handleLogin()">LOG IN</button>
+                    <div class="auth-toggle">
+                        Don't have an account? <a onclick="showRegister()">Sign up</a>
+                    </div>
+                </div>
+
+                <!-- Register form -->
+                <div id="registerForm" class="hidden">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="regUsername" placeholder="Choose a username">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="regPhone" placeholder="+998 90 123 4567">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Create a password">
+                    </div>
+                    <button class="btn btn-accent" style="width:100%; margin-top:0.5rem;" onclick="handleRegister()">CREATE ACCOUNT</button>
+                    <div class="auth-toggle">
+                        Already have an account? <a onclick="showLogin()">Log in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ MAIN APP ═══════════════════ -->
+<div id="appScreen" class="hidden">
+    <div class="app-container">
+
+        <!-- NAV -->
+        <nav>
+            <div class="nav-logo">FIT<span>LOG</span></div>
+            <div class="nav-right">
+                <div class="nav-user" id="navUser">user</div>
+                <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')" id="tabDashboard">Dashboard</button>
+            <button class="tab" onclick="switchTab('workouts')" id="tabWorkouts">Workouts</button>
+            <button class="tab" onclick="switchTab('exercises')" id="tabExercises">Exercises</button>
+            <button class="tab" onclick="switchTab('reports')" id="tabReports">Reports</button>
+        </div>
+
+        <!-- ═══════ DASHBOARD TAB ═══════ -->
+        <div id="panelDashboard">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total</div></div>
+                <div class="stat-card"><div class="stat-value" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
+                <div class="stat-card"><div class="stat-value" id="statPending">0</div><div class="stat-label">Pending</div></div>
+                <div class="stat-card"><div class="stat-value" id="statRate">0%</div><div class="stat-label">Rate</div></div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-title display">Upcoming Workouts</div>
+                <button class="btn btn-accent btn-sm" onclick="openCreateWorkout()">+ New</button>
+            </div>
+
+            <div id="upcomingWorkouts">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🏋️</div>
+                    <div class="empty-state-text">No workouts yet. Create your first one!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════ WORKOUTS TAB ═══════ -->
+        <div id="panelWorkouts" class="hidden">
+            <div class="section-header">
+                <div class="section-title display">My Workouts</div>
+                <button class="btn btn-accent btn-sm" onclick="openCreateWorkout()">+ New Workout</button>
+            </div>
+            <div id="workoutsList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-text">No workouts created yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════ EXERCISES TAB ═══════ -->
+        <div id="panelExercises" class="hidden">
+            <div class="section-header">
+                <div class="section-title display">Exercise Library</div>
+                <button class="btn btn-accent btn-sm" onclick="openCreateExercise()">+ Add Exercise</button>
+            </div>
+            <div class="exercise-lib-grid" id="exerciseGrid">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💪</div>
+                    <div class="empty-state-text">No exercises yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════ REPORTS TAB ═══════ -->
+        <div id="panelReports" class="hidden">
+            <div class="section-title display" style="margin-bottom:1rem;">Reports</div>
+
+            <div class="period-filter">
+                <button class="period-btn active" onclick="loadHistory('week', this)">Week</button>
+                <button class="period-btn" onclick="loadHistory('month', this)">Month</button>
+                <button class="period-btn" onclick="loadHistory('3months', this)">3 Months</button>
+            </div>
+
+            <div class="stats-grid" id="reportStats">
+                <div class="stat-card"><div class="stat-value" id="reportTotal">0</div><div class="stat-label">Workouts</div></div>
+                <div class="stat-card"><div class="stat-value" id="reportCompleted">0</div><div class="stat-label">Completed</div></div>
+                <div class="stat-card"><div class="stat-value" id="reportRate">0%</div><div class="stat-label">Rate</div></div>
+                <div class="stat-card"><div class="stat-value" id="reportPending">0</div><div class="stat-label">Pending</div></div>
+            </div>
+
+            <div id="reportWorkouts"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════════════════ TOAST ═══════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+const state = {
+    token: localStorage.getItem("token") || null,
+    username: localStorage.getItem("username") || null,
+    userId: localStorage.getItem("userId") ? parseInt(localStorage.getItem("userId")) : null,
+    exercises: [],
+    workouts: [],
+    currentTab: "dashboard",
+};
+
+// ═══════════════════════════════════════════════════
+// API HELPER
+// ═══════════════════════════════════════════════════
+async function api(path, method = "GET", body = null) {
+    const headers = { "Content-Type": "application/json" };
+    if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+
+    const opts = { method, headers };
+    if (body) opts.body = JSON.stringify(body);
+
+    const res = await fetch(path, opts);
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: "Something went wrong" }));
+        throw new Error(err.detail || JSON.stringify(err));
+    }
+
+    if (res.status === 204) return null;
+    return res.json();
+}
+
+// ═══════════════════════════════════════════════════
+// UTILITY
+// ═══════════════════════════════════════════════════
+function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function formatDate(d) {
+    const date = new Date(d + "T00:00:00");
+    return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+function showToast(msg, type = "success") {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════
+function showLogin() {
+    document.getElementById("loginForm").classList.remove("hidden");
+    document.getElementById("registerForm").classList.add("hidden");
+}
+
+function showRegister() {
+    document.getElementById("loginForm").classList.add("hidden");
+    document.getElementById("registerForm").classList.remove("hidden");
+}
+
+async function handleLogin() {
+    try {
+        const data = await api("/auth/login", "POST", {
+            username: document.getElementById("loginUsername").value,
+            password: document.getElementById("loginPassword").value,
+        });
+        saveAuth(data);
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+async function handleRegister() {
+    try {
+        const data = await api("/auth/register", "POST", {
+            name: document.getElementById("regName").value,
+            username: document.getElementById("regUsername").value,
+            phone_number: document.getElementById("regPhone").value,
+            password: document.getElementById("regPassword").value,
+        });
+        saveAuth(data);
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+function saveAuth(data) {
+    const payload = JSON.parse(atob(data.access_token.split(".")[1]));
+    state.token = data.access_token;
+    state.userId = payload.user_id;
+    state.username = document.getElementById("loginUsername").value || document.getElementById("regUsername").value;
+
+    localStorage.setItem("token", state.token);
+    localStorage.setItem("userId", state.userId);
+    localStorage.setItem("username", state.username);
+
+    showApp();
+}
+
+function handleLogout() {
+    state.token = null;
+    state.userId = null;
+    state.username = null;
+    localStorage.clear();
+
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+}
+
+// ═══════════════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════════════
+function showApp() {
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.getElementById("navUser").textContent = state.username || "user";
+
+    loadExercises();
+    loadWorkouts();
+    loadSummary();
+}
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+function switchTab(tab) {
+    state.currentTab = tab;
+    ["dashboard", "workouts", "exercises", "reports"].forEach(t => {
+        document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add("hidden");
+        document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.remove("active");
+    });
+    document.getElementById(`panel${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.remove("hidden");
+    document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add("active");
+
+    if (tab === "reports") loadHistory("week");
+}
+
+// ═══════════════════════════════════════════════════
+// EXERCISES
+// ═══════════════════════════════════════════════════
+async function loadExercises() {
+    try {
+        state.exercises = await api("/exercises/");
+        renderExercises();
+    } catch (err) {
+        console.log("Exercises not loaded:", err);
+    }
+}
+
+function renderExercises() {
+    const grid = document.getElementById("exerciseGrid");
+    if (!state.exercises.length) {
+        grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💪</div><div class="empty-state-text">No exercises yet. Add your first!</div></div>';
+        return;
+    }
+
+    grid.innerHTML = state.exercises.map(ex => `
+        <div class="exercise-lib-card">
+            <div class="exercise-lib-name">${escapeHtml(ex.name)}</div>
+            <div class="exercise-lib-category">${escapeHtml(ex.category)}</div>
+            ${ex.description ? `<div class="exercise-lib-desc">${escapeHtml(ex.description)}</div>` : ""}
+            <div style="margin-top:0.75rem; display:flex; gap:0.4rem;">
+                <button class="btn btn-ghost btn-sm" onclick="openEditExercise(${ex.id})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteExercise(${ex.id})">Delete</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function openCreateExercise() {
+    const html = `
+    <div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title display">New Exercise</div>
+                <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="exName" placeholder="e.g. Push-ups">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="exCategory">
+                    <option value="strength">Strength</option>
+                    <option value="cardio">Cardio</option>
+                    <option value="flexibility">Flexibility</option>
+                    <option value="balance">Balance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description (optional)</label>
+                <textarea id="exDesc" placeholder="How to perform this exercise..."></textarea>
+            </div>
+            <button class="btn btn-accent" style="width:100%" onclick="createExercise()">ADD EXERCISE</button>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+}
+
+async function createExercise() {
+    try {
+        await api("/exercises/", "POST", {
+            name: document.getElementById("exName").value,
+            category: document.getElementById("exCategory").value,
+            description: document.getElementById("exDesc").value || null,
+        });
+        document.querySelector(".modal-overlay").remove();
+        loadExercises();
+        showToast("Exercise added!");
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+function openEditExercise(id) {
+    const ex = state.exercises.find(e => e.id === id);
+    if (!ex) return;
+
+    const html = `
+    <div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title display">Edit Exercise</div>
+                <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="editExName" value="${escapeHtml(ex.name)}">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="editExCategory">
+                    <option value="strength" ${ex.category === "strength" ? "selected" : ""}>Strength</option>
+                    <option value="cardio" ${ex.category === "cardio" ? "selected" : ""}>Cardio</option>
+                    <option value="flexibility" ${ex.category === "flexibility" ? "selected" : ""}>Flexibility</option>
+                    <option value="balance" ${ex.category === "balance" ? "selected" : ""}>Balance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="editExDesc">${escapeHtml(ex.description || "")}</textarea>
+            </div>
+            <button class="btn btn-accent" style="width:100%" onclick="updateExercise(${id})">SAVE CHANGES</button>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+}
+
+async function updateExercise(id) {
+    try {
+        await api(`/exercises/${id}`, "PUT", {
+            name: document.getElementById("editExName").value,
+            category: document.getElementById("editExCategory").value,
+            description: document.getElementById("editExDesc").value || null,
+        });
+        document.querySelector(".modal-overlay").remove();
+        loadExercises();
+        showToast("Exercise updated!");
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+async function deleteExercise(id) {
+    if (!confirm("Delete this exercise?")) return;
+    try {
+        await api(`/exercises/${id}`, "DELETE");
+        loadExercises();
+        showToast("Exercise deleted!");
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+// ═══════════════════════════════════════════════════
+// WORKOUTS
+// ═══════════════════════════════════════════════════
+async function loadWorkouts() {
+    try {
+        state.workouts = await api("/workouts/");
+        renderWorkouts();
+        renderUpcoming();
+    } catch (err) {
+        console.log("Workouts not loaded:", err);
+    }
+}
+
+function renderWorkouts() {
+    const container = document.getElementById("workoutsList");
+    if (!state.workouts.length) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">No workouts yet.</div></div>';
+        return;
+    }
+
+    container.innerHTML = state.workouts.map(w => renderWorkoutCard(w)).join("");
+}
+
+function renderUpcoming() {
+    const container = document.getElementById("upcomingWorkouts");
+    const upcoming = state.workouts.filter(w => w.status === "pending");
+
+    if (!upcoming.length) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🏋️</div><div class="empty-state-text">All caught up! No pending workouts.</div></div>';
+        return;
+    }
+
+    container.innerHTML = upcoming.slice(0, 5).map(w => renderWorkoutCard(w)).join("");
+}
+
+function renderWorkoutCard(w) {
+    const completedCount = w.exercises.filter(e => e.is_completed).length;
+    const totalCount = w.exercises.length;
+    const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+
+    return `
+    <div class="workout-card">
+        <div class="workout-header">
+            <div>
+                <div class="workout-title">${escapeHtml(w.title)}</div>
+                <div class="workout-date">${formatDate(w.scheduled_date)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span class="badge ${w.status === "completed" ? "badge-completed" : "badge-pending"}">${w.status}</span>
+                <button class="btn-icon" onclick="openEditWorkout(${w.id})" title="Edit">✎</button>
+                <button class="btn-icon" onclick="deleteWorkout(${w.id})" title="Delete" style="color:var(--error)">×</button>
+            </div>
+        </div>
+        ${w.notes ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.5rem; font-style:italic;">${escapeHtml(w.notes)}</div>` : ""}
+        <div class="workout-exercises">
+            ${w.exercises.map(ex => `
+                <div class="exercise-row">
+                    <div class="exercise-check ${ex.is_completed ? "done" : ""}" onclick="toggleExercise(${w.id}, ${ex.exercise_id}, ${!ex.is_completed})">${ex.is_completed ? "✓" : ""}</div>
+                    <div class="exercise-name" style="margin-left:0.75rem; ${ex.is_completed ? "text-decoration:line-through; opacity:0.5;" : ""}">${escapeHtml(ex.exercise_name)}</div>
+                    <div class="exercise-detail">${ex.sets}×${ex.reps}${ex.weight ? ` · ${ex.weight}kg` : ""}</div>
+                </div>
+            `).join("")}
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    </div>`;
+}
+
+function openCreateWorkout() {
+    if (!state.exercises.length) {
+        showToast("Add some exercises first!", "error");
+        switchTab("exercises");
+        return;
+    }
+
+    const html = `
+    <div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title display">New Workout</div>
+                <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="wkTitle" placeholder="e.g. Leg Day">
+            </div>
+            <div class="form-group">
+                <label>Scheduled Date</label>
+                <input type="date" id="wkDate" value="${new Date().toISOString().split('T')[0]}">
+            </div>
+            <div class="form-group">
+                <label>Notes (optional)</label>
+                <textarea id="wkNotes" placeholder="Any notes for this workout..."></textarea>
+            </div>
+
+            <div style="margin-bottom:0.75rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+                    <span class="label">EXERCISES</span>
+                    <button class="btn btn-ghost btn-sm" onclick="addExercisePicker()">+ Add</button>
+                </div>
+                <div id="exercisePickers"></div>
+            </div>
+
+            <button class="btn btn-accent" style="width:100%" onclick="createWorkout()">CREATE WORKOUT</button>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+    addExercisePicker();
+}
+
+let pickerCount = 0;
+function addExercisePicker() {
+    const id = ++pickerCount;
+    const container = document.getElementById("exercisePickers");
+    const options = state.exercises.map(ex => `<option value="${ex.id}">${escapeHtml(ex.name)}</option>`).join("");
+
+    container.insertAdjacentHTML("beforeend", `
+    <div class="exercise-picker" id="picker-${id}">
+        <div class="exercise-picker-header">
+            <select id="pickerEx-${id}" style="flex:1; margin-right:0.5rem;">${options}</select>
+            <button class="exercise-picker-remove" onclick="document.getElementById('picker-${id}').remove()">×</button>
+        </div>
+        <div class="exercise-picker-fields">
+            <div>
+                <label style="font-size:0.65rem; color:var(--text-muted);">Sets</label>
+                <input type="number" id="pickerSets-${id}" value="3" min="1">
+            </div>
+            <div>
+                <label style="font-size:0.65rem; color:var(--text-muted);">Reps</label>
+                <input type="number" id="pickerReps-${id}" value="10" min="1">
+            </div>
+            <div>
+                <label style="font-size:0.65rem; color:var(--text-muted);">Weight (kg)</label>
+                <input type="number" id="pickerWeight-${id}" placeholder="Optional" step="0.5">
+            </div>
+        </div>
+    </div>`);
+}
+
+async function createWorkout() {
+    const pickers = document.querySelectorAll("[id^='picker-']");
+    const exercises = [];
+
+    pickers.forEach(p => {
+        const id = p.id.split("-")[1];
+        const weight = document.getElementById(`pickerWeight-${id}`).value;
+        exercises.push({
+            exercise_id: parseInt(document.getElementById(`pickerEx-${id}`).value),
+            sets: parseInt(document.getElementById(`pickerSets-${id}`).value),
+            reps: parseInt(document.getElementById(`pickerReps-${id}`).value),
+            weight: weight ? parseFloat(weight) : null,
+        });
+    });
+
+    if (!exercises.length) {
+        showToast("Add at least one exercise!", "error");
+        return;
+    }
+
+    try {
+        await api("/workouts/", "POST", {
+            title: document.getElementById("wkTitle").value,
+            scheduled_date: document.getElementById("wkDate").value,
+            notes: document.getElementById("wkNotes").value || null,
+            exercises: exercises,
+        });
+        document.querySelector(".modal-overlay").remove();
+        loadWorkouts();
+        loadSummary();
+        showToast("Workout created!");
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+function openEditWorkout(id) {
+    const w = state.workouts.find(w => w.id === id);
+    if (!w) return;
+
+    const html = `
+    <div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title display">Edit Workout</div>
+                <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="editWkTitle" value="${escapeHtml(w.title)}">
+            </div>
+            <div class="form-group">
+                <label>Scheduled Date</label>
+                <input type="date" id="editWkDate" value="${w.scheduled_date}">
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea id="editWkNotes">${escapeHtml(w.notes || "")}</textarea>
+            </div>
+            <button class="btn btn-accent" style="width:100%" onclick="updateWorkout(${id})">SAVE CHANGES</button>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+}
+
+async function updateWorkout(id) {
+    try {
+        await api(`/workouts/${id}`, "PUT", {
+            title: document.getElementById("editWkTitle").value,
+            scheduled_date: document.getElementById("editWkDate").value,
+            notes: document.getElementById("editWkNotes").value || null,
+        });
+        document.querySelector(".modal-overlay").remove();
+        loadWorkouts();
+        showToast("Workout updated!");
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+async function deleteWorkout(id) {
+    if (!confirm("Delete this workout?")) return;
+    try {
+        await api(`/workouts/${id}`, "DELETE");
+        loadWorkouts();
+        loadSummary();
+        showToast("Workout deleted!");
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+async function toggleExercise(workoutId, exerciseId, completed) {
+    try {
+        await api(`/workouts/${workoutId}/exercises/${exerciseId}`, "PUT", {
+            is_completed: completed,
+        });
+        loadWorkouts();
+        loadSummary();
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+// ═══════════════════════════════════════════════════
+// SUMMARY / REPORTS
+// ═══════════════════════════════════════════════════
+async function loadSummary() {
+    try {
+        const data = await api("/reports/summary");
+        document.getElementById("statTotal").textContent = data.total_workouts;
+        document.getElementById("statCompleted").textContent = data.completed;
+        document.getElementById("statPending").textContent = data.pending;
+        document.getElementById("statRate").textContent = data.completion_rate + "%";
+    } catch (err) {
+        console.log("Summary not loaded:", err);
+    }
+}
+
+async function loadHistory(period, btnEl) {
+    // Update active button
+    if (btnEl) {
+        document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+    }
+
+    try {
+        const data = await api(`/reports/history?period=${period}`);
+        document.getElementById("reportTotal").textContent = data.total;
+        document.getElementById("reportCompleted").textContent = data.completed;
+        document.getElementById("reportRate").textContent = data.completion_rate + "%";
+        document.getElementById("reportPending").textContent = data.total - data.completed;
+
+        const container = document.getElementById("reportWorkouts");
+        if (!data.workouts.length) {
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">No workouts in this period.</div></div>';
+        } else {
+            container.innerHTML = data.workouts.map(w => renderWorkoutCard(w)).join("");
+        }
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+// ═══════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════
+if (state.token) {
+    showApp();
+}
+</script>
+
+</body>
+</html>
